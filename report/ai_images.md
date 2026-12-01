@@ -1,20 +1,26 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ: Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`, thư viện `diffusers`, fp16) chạy trên Google Colab GPU T4, kích thước ảnh 768×432. Tuân thủ giấy phép CreativeML OpenRAIL-M.
+- Model / công cụ: `stable-diffusion-v1-5/stable-diffusion-v1-5` (thư viện `diffusers`), chạy trên Google Colab GPU T4, ảnh 768×432. Sinh 2 lần: lần đầu 5 nhóm × 8 ảnh; lần hai sinh lại G2/G5 (đổi prompt) và sinh thêm cho G4. Tuân thủ giấy phép CreativeML OpenRAIL-M.
 - Prompt (ghi các prompt đã dùng):
-  - G1 – Trẻ em ló ra từ sau xe buýt đỗ: `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus`
-  - G2 – Đêm mưa, người băng qua đường: `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections` → lần đầu ra ảnh cận cảnh/macro nên sinh lại với prompt sửa: `[ghi prompt G2 đã sửa]`
-  - G3 – Ngõ hẹp ban ngày: `dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime`
-  - G4 – Sương mù: `dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside`
-  - G5 – Giờ tan tầm: `dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians` → lần đầu ra góc nhìn từ trên cao (aerial) nên sinh lại với prompt sửa: `[ghi prompt G5 đã sửa]`
-- Số ảnh sinh ra: 40 ảnh lần đầu (8 ảnh/nhóm) + [số ảnh sinh lại cho G2, G5]            Số ảnh giữ lại: 27 (G1: 6, G2: 5, G3: 5, G4: 6, G5: 5)
-  - Loại bỏ: ảnh sai góc nhìn (macro, nhìn từ trên cao, không phải dashcam) và ảnh người/xe biến dạng nặng.
+  - **Lần 1** (G1, G3 giữ nguyên tới cuối; G2, G4, G5 là bản đầu, sau đó sinh lại):
+    - G1: `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus, realistic, documentary road safety dataset`
+    - G2 (bản đầu, bị loại): `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections, realistic`
+    - G3: `dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime, realistic`
+    - G4: `dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside, realistic`
+    - G5 (bản đầu, bị loại): `dashcam photo, crowded Vietnamese city street at rush hour, buses and cars and motorbikes ahead, pedestrians on sidewalk, realistic documentary photo`
+    - negative_prompt dùng chung: `distorted limbs, warped wheels, duplicate objects, extra pedestrians, extra buses, unreadable large text, watermark, illustration`
+  - **Lần 2** (sinh lại G2, G5 sau khi phát hiện sai góc nhìn; sinh thêm G4):
+    - G2 (bản chính thức): `dashcam photo taken from inside a car windshield, forward-facing low eye-level street view, Hanoi street at night, heavy rain, a pedestrian crossing the road ahead, wet asphalt, realistic documentary photo`
+    - G5 (bản chính thức): `dashcam photo taken from inside a car windshield, forward-facing low eye-level street view, crowded Vietnamese city street at rush hour, buses and cars and motorbikes ahead, pedestrians on sidewalk, realistic documentary photo`
+    - G4 (sinh thêm): `dashcam photo taken from inside a car windshield, forward-facing low eye-level street view, Vietnamese road in dense fog, a bus and cars ahead, a person on the roadside, realistic documentary photo`
+    - negative_prompt siết lại: `distorted limbs, warped wheels, duplicate objects, unreadable large text, watermark, illustration, aerial view, bird's eye view, drone shot, top-down view, close-up, macro, abstract reflection, blurry foreground bokeh`
+- Số ảnh sinh ra: 60 (qua 2 lần chạy)            Số ảnh giữ lại: 27 (G1: 6, G2: 5, G3: 5, G4: 6, G5: 5), loại 33 ảnh. Gán 112 box (73 `car`, 35 `person`, 4 `bus`) trong `ai_images/boxes.xml`.
 - Lỗi thường gặp ở ảnh AI:
-  - **Không theo đúng nội dung prompt:** G1 không có ảnh nào có xe buýt, model thay bằng ô tô con nên chưa đúng ca "trẻ em ló ra sau xe buýt". G3 hầu như chỉ có xe máy, không có ô tô đỗ trong ngõ. G4 chỉ có g4_06 là có xe buýt.
-  - **Góc nhìn không nhất quán:** nhiều ảnh không giống camera trên xe. Ví dụ g1_05 là ảnh chụp chân dung trẻ em ngang tầm mắt; g2_01 và g5_05 thì thấy cả nắp capo hoặc táp-lô.
-  - **Chữ và biển số vô nghĩa:** biển hiệu, biển số và chữ trên xe buýt (g2_02, g5_01, g5_02) là ký tự lộn xộn, không ra tiếng Việt.
-  - **Chi tiết vật thể sai:** xe ô tô kiểu dáng cũ, giống nhau. Người ở xa bị nhòe, mất tay chân. Trong ảnh mưa đêm, đèn bị nhòe thành vệt sáng nên khó xác định ranh giới xe.
-  - **Bối cảnh chưa thật sự Việt Nam:** nhà cửa, xe cộ mang nét Đông Nam Á/Nam Á chung chung. Xe buýt màu đỏ kiểu nước ngoài, không giống xe buýt Hà Nội.
+  - **G1:** prompt yêu cầu "xe buýt" nhưng model hầu như luôn sinh xe con/xe van thay vì bus (điểm yếu quen thuộc của SD1.5 với từ khóa "bus"), nên không ảnh G1 nào có bus thật; một vài ảnh thiếu hẳn trẻ em hoặc thiếu xe (đã loại). g1_05 lại giống ảnh chân dung ngang tầm mắt hơn là dashcam.
+  - **G2 & G5 (lần đầu, loại cả 2 nhóm):** sai hẳn góc nhìn – G2 ra ảnh cận cảnh/macro phản chiếu đèn neon trên mặt đường ướt (giống ảnh nghệ thuật); G5 ra ảnh chụp từ trên cao/flycam nhìn xuống đường kẹt xe, có 1 ảnh lạc đề hoàn toàn (đám đông đội nón lá, không có xe). Phải thêm cụm `dashcam photo taken from inside a car windshield` và negative `aerial view, macro, bird's eye view` mới sửa được. Sau khi sửa, vài ảnh lại lộ capo/táp-lô xe mình (g2_01, g5_05).
+  - **G4:** 4/8 ảnh lần đầu chỉ có đường và sương, không có người/xe nào để gán nhãn – model bỏ qua đối tượng chính dù có trong prompt.
+  - **G3:** ngõ hẹp gần như chỉ có xe máy, không có ô tô đỗ như prompt; người ở xa quá nhỏ (g3_02, g3_05 không có vật nào đủ 20×20 px để gán).
+  - **Chung:** chữ trên biển hiệu, biển số, bảng tuyến xe buýt là ký tự vô nghĩa; bối cảnh mang nét Đông Nam Á chung chung, xe buýt đỏ kiểu nước ngoài chứ chưa giống Việt Nam. Khi prompt có nhiều yêu cầu cùng lúc (nhiều đối tượng + thời tiết + góc máy), model không giữ được hết – phải sinh dư (8 ảnh/nhóm, có nhóm sinh 2 lần) rồi lọc thủ công.
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
-  - **Hơn:** bối cảnh đa dạng hơn hẳn (ngõ hẹp, sương mù, đêm mưa có phản chiếu thật, phố đông giờ tan tầm), trông giống ảnh thật hơn, có người đi xe máy và trẻ em – những thứ lô CARLA không có. Mưa và sương thể hiện rõ hơn CARLA (CARLA đặt mưa 42 nhưng không thấy hạt mưa).
-  - **Kém:** không kiểm soát được vị trí, khoảng cách, số lượng vật (xe buýt không đặt được ở 10–12 m, có khi không xuất hiện). Không có nhãn sẵn nên phải gán box tay, trong khi CARLA cho sẵn box, mask và visibility chính xác. Ảnh không tái lập được theo tham số, còn hình học và chữ thì có lỗi. Vì vậy ảnh AI hợp để bổ sung độ đa dạng, còn CARLA hợp để sinh ca có kiểm soát và nhãn chính xác.
+  - **Hơn:** đa dạng bối cảnh, thời tiết và góc phố thật hơn nhiều. CARLA lặp lại đúng 1 kịch bản (bus + 1 người đi bộ cố định) với asset 3D không đổi suốt 30 ảnh, mưa đặt 42 mà không thấy hạt mưa; ảnh AI thể hiện được nhiều kiểu đường Việt Nam (ngõ hẹp, giờ tan tầm, sương mù, mưa đêm), có trẻ em và người đi xe máy, ánh sáng/kết cấu tự nhiên hơn.
+  - **Kém:** không có nhãn chuẩn kèm theo như CARLA (objects.json có bbox + visibility chính xác) – phải gán tay hoặc dùng detector rồi rà lại, dễ sai và không có occlusion định lượng; hình học/vật lý đôi lúc sai (bánh xe, tỉ lệ vật thể, không ra đúng loại xe như bus ở G1); không kiểm soát được vị trí/khoảng cách đối tượng theo kịch bản và không tái lập được theo tham số, phải sinh dư rồi lọc.
