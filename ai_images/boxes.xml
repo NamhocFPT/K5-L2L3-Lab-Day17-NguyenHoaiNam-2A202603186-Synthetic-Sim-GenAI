@@ -159,10 +159,6 @@
       <attribute name="source">auto</attribute>
       <attribute name="truncated">false</attribute>
     </box>
-    <box label="car" occluded="1" z_order="0" xtl="512.3" ytl="100.5" xbr="675.1" ybr="230.1">
-      <attribute name="source">auto</attribute>
-      <attribute name="truncated">false</attribute>
-    </box>
     <box label="person" occluded="0" z_order="0" xtl="71.5" ytl="133.9" xbr="123.2" ybr="245.3">
       <attribute name="source">auto</attribute>
       <attribute name="truncated">false</attribute>
@@ -226,14 +222,6 @@
       <attribute name="truncated">false</attribute>
     </box>
     <box label="person" occluded="1" z_order="0" xtl="518.4" ytl="187.0" xbr="549.6" ybr="242.6">
-      <attribute name="source">auto</attribute>
-      <attribute name="truncated">false</attribute>
-    </box>
-    <box label="person" occluded="0" z_order="0" xtl="522.8" ytl="202.4" xbr="542.8" ybr="245.2">
-      <attribute name="source">auto</attribute>
-      <attribute name="truncated">false</attribute>
-    </box>
-    <box label="person" occluded="0" z_order="0" xtl="187.1" ytl="210.6" xbr="287.6" ybr="344.4">
       <attribute name="source">auto</attribute>
       <attribute name="truncated">false</attribute>
     </box>
